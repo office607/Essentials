@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>גן שאגת הארי — שיבוץ הורים</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --border: #e8e5de;
+    --border-strong: #d0ccc2;
+    --text: #1a1917;
+    --text-muted: #6b6760;
+    --text-light: #a09c96;
+    --accent: #2d6a4f;
+    --accent-light: #e8f5ee;
+    --accent-dark: #1b4332;
+    --r1: #2d6a4f; --r1l: #d8f3dc; --r1b: #1b4332;
+    --r15: #1a4971; --r15l: #ddeeff; --r15b: #0d2b45;
+    --r2: #6b2d8b; --r2l: #f0e6f7; --r2b: #3d1652;
+    --r3: #8a5c1a; --r3l: #fdf0dc; --r3b: #5c3a0a;
+    --danger: #b83232; --danger-light: #fdeaea;
+    --warn: #b86c1a; --warn-light: #fef3e2;
+    --radius: 10px; --radius-sm: 6px; --radius-lg: 16px;
+    --shadow: 0 1px 4px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+  }
+  body { font-family: 'Heebo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px; }
+
+  /* ── AUTH SCREEN ── */
+  #auth-screen { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; gap:24px; padding:24px; }
+  .auth-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:40px; width:100%; max-width:380px; box-shadow:var(--shadow); text-align:center; }
+  .auth-card h2 { font-size:22px; font-weight:600; margin-bottom:6px; }
+  .auth-card p { color:var(--text-muted); font-size:14px; margin-bottom:28px; }
+  .auth-logo { font-size:40px; margin-bottom:16px; }
+  .auth-input { width:100%; padding:11px 14px; border:1.5px solid var(--border-strong); border-radius:var(--radius-sm); font-family:inherit; font-size:15px; background:var(--bg); color:var(--text); margin-bottom:12px; text-align:center; letter-spacing:3px; }
+  .auth-input:focus { outline:none; border-color:var(--accent); }
+  .btn-primary { width:100%; padding:11px; background:var(--accent); color:#fff; border:none; border-radius:var(--radius-sm); font-family:inherit; font-size:15px; font-weight:500; cursor:pointer; transition:.15s; }
+  .btn-primary:hover { background:var(--accent-dark); }
+  .auth-error { color:var(--danger); font-size:13px; margin-top:8px; }
+  .mode-links { display:flex; gap:12px; }
+  .mode-card { flex:1; background:var(--card); border:1.5px solid var(--border); border-radius:var(--radius); padding:20px; text-align:center; cursor:pointer; transition:.15s; text-decoration:none; color:inherit; }
+  .mode-card:hover { border-color:var(--accent); background:var(--accent-light); }
+  .mode-card .icon { font-size:28px; margin-bottom:8px; }
+  .mode-card h3 { font-size:14px; font-weight:500; }
+  .mode-card p { font-size:12px; color:var(--text-muted); margin-top:3px; }
+
+  /* ── LAYOUT ── */
+  #app { display:none; }
+  .topbar { background:var(--card); border-bottom:1px solid var(--border); padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; }
+  .topbar-title { font-size:16px; font-weight:600; display:flex; align-items:center; gap:10px; }
+  .topbar-title .mode-badge { font-size:11px; font-weight:500; padding:2px 9px; border-radius:20px; }
+  .badge-admin { background:var(--accent-light); color:var(--accent); }
+  .badge-parent { background:#fff3e0; color:#e65100; }
+  .topbar-right { display:flex; align-items:center; gap:12px; }
+  .btn-sm { padding:6px 14px; border:1px solid var(--border-strong); border-radius:var(--radius-sm); font-family:inherit; font-size:13px; cursor:pointer; background:transparent; color:var(--text); transition:.15s; }
+  .btn-sm:hover { background:var(--bg); }
+  .btn-danger { border-color:var(--danger); color:var(--danger); }
+  .btn-danger:hover { background:var(--danger-light); }
+  .main { padding:24px; max-width:1200px; margin:0 auto; }
+
+  /* ── TABS ── */
+  .tabs { display:flex; gap:2px; background:#eeece7; border-radius:var(--radius); padding:4px; margin-bottom:20px; overflow-x:auto; }
+  .tab { padding:8px 16px; border-radius:var(--radius-sm); font-family:inherit; font-size:14px; font-weight:400; cursor:pointer; border:none; background:transparent; color:var(--text-muted); white-space:nowrap; transition:.15s; }
+  .tab.active { background:var(--card); color:var(--text); font-weight:500; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+
+  /* ── CARDS ── */
+  .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); }
+  .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .card-title { font-size:15px; font-weight:600; }
+
+  /* ── STATS ── */
+  .stats-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:12px; margin-bottom:20px; }
+  .stat-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; text-align:center; }
+  .stat-val { font-size:26px; font-weight:600; color:var(--accent); }
+  .stat-label { font-size:12px; color:var(--text-muted); margin-top:2px; }
+
+  /* ── CALENDAR ── */
+  .cal-nav { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .cal-nav .cal-month { font-size:17px; font-weight:600; flex:1; text-align:center; }
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .cal-hdr { text-align:center; font-size:12px; color:var(--text-muted); font-weight:500; padding:4px; }
+  .cal-day { border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:8px 6px; min-height:80px; cursor:pointer; transition:.15s; position:relative; }
+  .cal-day:hover { border-color:var(--accent); }
+  .cal-day.selected { border-color:var(--accent); background:var(--accent-light); }
+  .cal-day.other-month { opacity:.35; pointer-events:none; }
+  .cal-day.saturday { background:#f5f4f0; opacity:.4; pointer-events:none; }
+  .cal-day .dn { font-size:12px; font-weight:500; color:var(--text-muted); margin-bottom:4px; }
+  .cal-day.today .dn { color:var(--accent); font-weight:700; }
+  .pip-row { display:flex; gap:2px; flex-wrap:wrap; }
+  .pip { width:8px; height:8px; border-radius:50%; }
+  .pip-r1 { background:var(--r1); }
+  .pip-r15 { background:var(--r15); }
+  .pip-r2 { background:var(--r2); }
+  .pip-r3 { background:var(--r3); }
+  .pip-staff { background:#7b2d8b; }
+
+  /* ── DAY PANEL ── */
+  .day-panel { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:20px; margin-top:16px; box-shadow:var(--shadow); }
+  .day-panel-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .day-panel-title { font-size:16px; font-weight:600; }
+  .branches-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:14px; }
+  .branch-box { border:1.5px solid var(--border); border-radius:var(--radius); padding:14px; }
+  .branch-box-title { font-size:13px; font-weight:600; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
+  .cap-text { font-size:11px; color:var(--text-muted); }
+  .cap-bar { height:4px; background:var(--border); border-radius:2px; margin-bottom:10px; overflow:hidden; }
+  .cap-fill { height:100%; border-radius:2px; transition:width .3s; }
+  .assignee-row { display:flex; align-items:center; gap:6px; padding:4px 0; border-bottom:1px solid var(--border); font-size:13px; }
+  .assignee-row:last-child { border-bottom:none; }
+  .rank-badge { font-size:10px; font-weight:600; padding:1px 6px; border-radius:20px; }
+  .rb-1 { background:var(--r1l); color:var(--r1b); }
+  .rb-15 { background:var(--r15l); color:var(--r15b); }
+  .rb-2 { background:var(--r2l); color:var(--r2b); }
+  .rb-3 { background:var(--r3l); color:var(--r3b); }
+  .rb-staff { background:#f0e6f7; color:#5a1a80; }
+  .rm-btn { margin-right:auto; border:none; background:none; cursor:pointer; font-size:13px; color:var(--text-light); padding:0 2px; }
+  .rm-btn:hover { color:var(--danger); }
+  .add-link { font-size:12px; color:var(--text-muted); cursor:pointer; padding:5px 0; display:flex; align-items:center; gap:4px; margin-top:4px; }
+  .add-link:hover { color:var(--accent); }
+
+  /* ── PARENTS TABLE ── */
+  .filter-strip { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+  .filter-strip input[type=text] { flex:1; min-width:160px; padding:8px 12px; border:1.5px solid var(--border-strong); border-radius:var(--radius-sm); font-family:inherit; font-size:14px; background:var(--bg); color:var(--text); }
+  .filter-strip input[type=text]:focus { outline:none; border-color:var(--accent); }
+  .f-btn { padding:6px 13px; border:1.5px solid var(--border-strong); border-radius:var(--radius-sm); font-size:12px; cursor:pointer; background:transparent; color:var(--text-muted); transition:.12s; white-space:nowrap; }
+  .f-btn.on { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:500; }
+  .tbl { width:100%; border-collapse:collapse; font-size:13px; }
+  .tbl th { text-align:right; padding:8px 10px; font-size:11px; font-weight:600; color:var(--text-muted); border-bottom:1.5px solid var(--border); white-space:nowrap; }
+  .tbl td { padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  .tbl tr:last-child td { border-bottom:none; }
+  .tbl tr:hover td { background:#fafaf8; }
+  .avail-dots { display:flex; gap:3px; }
+  .av-dot { width:20px; height:20px; border-radius:4px; border:1px solid var(--border-strong); font-size:9px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-weight:600; }
+  .av-dot.yes { background:#d8f3dc; color:#1b4332; border-color:#2d6a4f; }
+  .av-dot.no { background:#fdeaea; color:#7a1f1f; border-color:#c0a0a0; }
+
+  /* ── ADMIN EDIT ── */
+  .edit-input { border:1px solid var(--border-strong); border-radius:4px; padding:3px 7px; font-family:inherit; font-size:13px; background:#fafaf8; color:var(--text); width:100%; }
+  .edit-input:focus { outline:none; border-color:var(--accent); }
+  select.edit-input { cursor:pointer; }
+
+  /* ── STAFF GRID ── */
+  .staff-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:14px; }
+  .staff-card { background:var(--card); border:1.5px solid var(--border); border-radius:var(--radius); padding:16px; }
+  .staff-name-input { border:none; border-bottom:1.5px solid var(--border); font-family:inherit; font-size:15px; font-weight:500; background:transparent; color:var(--text); width:100%; margin-bottom:4px; padding-bottom:4px; }
+  .staff-name-input:focus { outline:none; border-color:var(--accent); }
+  .staff-sub { font-size:12px; color:var(--text-muted); margin-bottom:12px; }
+  .day-btns { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:10px; }
+  .d-btn { padding:3px 9px; border:1.5px solid var(--border-strong); border-radius:var(--radius-sm); font-size:12px; cursor:pointer; background:transparent; color:var(--text-muted); transition:.12s; }
+  .d-btn.on { background:var(--r15l); color:var(--r15b); border-color:var(--r15); font-weight:500; }
+
+  /* ── PARENT VIEW ── */
+  .parent-view { max-width:520px; margin:0 auto; }
+  .parent-header { text-align:center; padding:28px 0 20px; }
+  .parent-header h1 { font-size:22px; font-weight:600; margin-bottom:6px; }
+  .parent-header p { color:var(--text-muted); font-size:14px; }
+  .parent-card { background:var(--card); border:1.5px solid var(--border); border-radius:var(--radius-lg); padding:24px; margin-bottom:16px; box-shadow:var(--shadow); }
+  .parent-card h3 { font-size:15px; font-weight:600; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+  .week-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:4px; }
+  .week-day { border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:12px 6px; text-align:center; cursor:pointer; transition:.15s; }
+  .week-day.on { border-color:var(--accent); background:var(--accent-light); }
+  .week-day .wd-name { font-size:13px; font-weight:500; }
+  .week-day .wd-date { font-size:10px; color:var(--text-muted); margin-top:2px; }
+  .week-day.on .wd-name { color:var(--accent); }
+  .week-day.past { opacity:.4; pointer-events:none; }
+  .toggle-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--border); }
+  .toggle-row:last-child { border-bottom:none; }
+  .toggle-label { font-size:14px; }
+  .toggle-label small { display:block; font-size:12px; color:var(--text-muted); margin-top:1px; }
+  .toggle { width:44px; height:24px; background:var(--border-strong); border-radius:12px; position:relative; cursor:pointer; transition:.2s; border:none; }
+  .toggle.on { background:var(--accent); }
+  .toggle::after { content:''; width:18px; height:18px; background:#fff; border-radius:50%; position:absolute; top:3px; right:3px; transition:.2s; }
+  .toggle.on::after { right:calc(100% - 21px); }
+  .btn-save { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:var(--radius-sm); font-family:inherit; font-size:15px; font-weight:500; cursor:pointer; margin-top:8px; transition:.15s; }
+  .btn-save:hover { background:var(--accent-dark); }
+  .saved-msg { text-align:center; color:var(--accent); font-size:13px; margin-top:8px; }
+
+  /* ── MODAL ── */
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:200; display:none; align-items:center; justify-content:center; padding:24px; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--card); border-radius:var(--radius-lg); padding:28px; width:100%; max-width:500px; box-shadow:0 8px 40px rgba(0,0,0,.15); }
+  .modal h3 { font-size:17px; font-weight:600; margin-bottom:18px; }
+  .form-row { margin-bottom:14px; }
+  .form-row label { font-size:12px; font-weight:500; color:var(--text-muted); display:block; margin-bottom:5px; }
+  .form-input { width:100%; padding:9px 12px; border:1.5px solid var(--border-strong); border-radius:var(--radius-sm); font-family:inherit; font-size:14px; background:var(--bg); color:var(--text); }
+  .form-input:focus { outline:none; border-color:var(--accent); }
+  select.form-input { cursor:pointer; }
+  .modal-btns { display:flex; gap:10px; margin-top:20px; }
+  .btn-cancel { flex:1; padding:10px; border:1.5px solid var(--border-strong); border-radius:var(--radius-sm); font-family:inherit; font-size:14px; cursor:pointer; background:transparent; color:var(--text); }
+  .btn-confirm { flex:1; padding:10px; background:var(--accent); color:#fff; border:none; border-radius:var(--radius-sm); font-family:inherit; font-size:14px; font-weight:500; cursor:pointer; }
+
+  /* ── MISC ── */
+  .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--text-muted); margin-bottom:14px; }
+  .legend-item { display:flex; align-items:center; gap:5px; }
+  .empty-state { text-align:center; padding:40px; color:var(--text-muted); font-size:14px; }
+  .note-pill { font-size:11px; background:var(--warn-light); color:var(--warn); padding:2px 8px; border-radius:20px; }
+  .gs-item { padding:10px 14px; border-bottom:1px solid var(--border); cursor:pointer; transition:.1s; display:flex; align-items:center; gap:10px; }
+  .gs-item:last-child { border-bottom:none; }
+  .gs-item:hover, .gs-item.focused { background:var(--accent-light); }
+  .gs-avatar { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; flex-shrink:0; }
+  .gs-info { flex:1; min-width:0; }
+  .gs-name { font-size:13px; font-weight:500; }
+  .gs-sub { font-size:11px; color:var(--text-muted); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .gs-empty { padding:16px; text-align:center; font-size:13px; color:var(--text-muted); }
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div style="text-align:center">
+    <div style="font-size:48px;margin-bottom:8px">🦁</div>
+    <h1 style="font-size:24px;font-weight:600;margin-bottom:4px">גן שאגת הארי</h1>
+    <p style="color:var(--text-muted);font-size:14px">מערכת שיבוץ הורים</p>
+  </div>
+  <div class="mode-links">
+    <div class="mode-card" onclick="enterParentMode()">
+      <div class="icon">👨‍👩‍👧</div>
+      <h3>כניסת הורים</h3>
+      <p>סימון זמינות</p>
+    </div>
+    <div class="mode-card" onclick="showAdminAuth()">
+      <div class="icon">🔐</div>
+      <h3>כניסת מנהל</h3>
+      <p>ניהול מלא</p>
+    </div>
+  </div>
+  <div id="admin-auth-card" class="auth-card" style="display:none">
+    <div class="auth-logo">🔐</div>
+    <h2>כניסת מנהל</h2>
+    <p>הזן את קוד הגישה</p>
+    <input class="auth-input" type="password" id="admin-pw" placeholder="••••••" maxlength="20" onkeydown="if(event.key==='Enter')checkAdmin()">
+    <button class="btn-primary" onclick="checkAdmin()">כניסה</button>
+    <div class="auth-error" id="admin-error"></div>
+    <button class="btn-sm" style="margin-top:14px;width:100%" onclick="document.getElementById('admin-auth-card').style.display='none'">ביטול</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-title">
+      🦁 גן שאגת הארי
+      <span class="mode-badge" id="mode-badge"></span>
+    </div>
+    <!-- Global search — admin only -->
+    <div id="global-search-wrap" style="display:none;flex:1;max-width:320px;margin:0 20px;position:relative">
+      <input type="text" id="global-search"
+        placeholder="חיפוש הורה לפי שם משפחה או ילד..."
+        oninput="globalSearch(this.value)"
+        onkeydown="globalSearchKey(event)"
+        autocomplete="off"
+        style="width:100%;padding:7px 36px 7px 12px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);font-family:inherit;font-size:13px;background:var(--bg);color:var(--text)">
+      <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;color:var(--text-light)">🔍</span>
+      <div id="global-search-results"
+        style="display:none;position:absolute;top:calc(100% + 6px);right:0;left:0;background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);z-index:300;max-height:360px;overflow-y:auto">
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="user-name-display" style="font-size:13px;color:var(--text-muted)"></span>
+      <button class="btn-sm btn-danger" onclick="logout()">יציאה</button>
+    </div>
+  </div>
+  <div class="main">
+
+    <!-- PARENT VIEW -->
+    <div id="view-parent" style="display:none">
+      <div class="parent-view">
+        <div class="parent-header">
+          <h1 id="parent-greeting">שלום!</h1>
+          <p>עדכן את הזמינות שלך לחודש הנוכחי</p>
+        </div>
+
+        <!-- Parent selector (first login) -->
+        <div id="parent-selector-card" class="parent-card" style="display:none">
+          <h3>👤 מי אתה/את?</h3>
+          <div class="form-row">
+            <label>שם משפחה</label>
+            <select class="form-input" id="parent-select" onchange="selectParent(this.value)">
+              <option value="">בחר/י מהרשימה...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="parent-main-card" style="display:none">
+          <!-- Availability -->
+          <div class="parent-card">
+            <h3>📅 הימים שאני זמין/ה בהם לגן</h3>
+            <div id="parent-week-days"></div>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:10px">לחץ על יום לסימון / ביטול</p>
+          </div>
+
+          <!-- Settings -->
+          <div class="parent-card">
+            <h3>⚙️ הגדרות</h3>
+            <div class="toggle-row">
+              <div class="toggle-label">
+                אני רוצה להשתתף
+                <small>ביטול זה יסיר אותך מכל השיבוצים</small>
+              </div>
+              <button class="toggle on" id="toggle-active" onclick="toggleParentActive()"></button>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">
+                גן מועדף
+                <small id="parent-branch-display">כפי שנרשמת</small>
+              </div>
+              <select class="edit-input" id="parent-branch-select" style="width:120px" onchange="updateParentBranch(this.value)">
+                <option value="נחלה">נחלה</option>
+                <option value="רמה״ש">רמה״ש</option>
+                <option value="לא משנה">לא משנה</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn-save" onclick="saveParent()">שמור עדכונים</button>
+          <div class="saved-msg" id="saved-msg" style="display:none">✓ נשמר בהצלחה!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="view-admin" style="display:none">
+      <div class="tabs" id="admin-tabs">
+        <button class="tab active" onclick="adminTab('calendar',this)">לוח שנה</button>
+        <button class="tab" onclick="adminTab('parents',this)">הורים</button>
+        <button class="tab" onclick="adminTab('staff',this)">צוות</button>
+        <button class="tab" onclick="adminTab('proposal',this)">שיבוץ מוצע</button>
+      </div>
+
+      <!-- CALENDAR -->
+      <div id="atab-calendar">
+        <div class="stats-row" id="stats-row"></div>
+        <div class="card">
+          <div class="cal-nav">
+            <button class="btn-sm" onclick="prevMonth()">→</button>
+            <div class="cal-month" id="cal-month-title"></div>
+            <button class="btn-sm" onclick="nextMonth()">←</button>
+          </div>
+          <div class="legend">
+            <div class="legend-item"><span class="pip pip-r1"></span> מאושר דירוג 1</div>
+            <div class="legend-item"><span class="pip pip-r15"></span> מאושר 1.5</div>
+            <div class="legend-item"><span class="pip pip-r2"></span> מאושר 2–3</div>
+            <div class="legend-item"><span class="pip" style="border:1.5px solid #888;background:transparent;display:inline-block"></span> מעוניין (ממתין לאישור)</div>
+            <div class="legend-item"><span class="pip pip-staff"></span> צוות</div>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+        <div class="day-panel" id="day-panel" style="display:none"></div>
+      </div>
+
+      <!-- PARENTS -->
+      <div id="atab-parents" style="display:none">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">רשימת הורים</div>
+            <button class="btn-sm" onclick="openAddParent()" style="background:var(--accent);color:#fff;border-color:var(--accent)">+ הוסף הורה</button>
+          </div>
+          <div class="filter-strip">
+            <input type="text" placeholder="חיפוש..." id="p-search" oninput="renderParentsTable()">
+            <button class="f-btn on" onclick="pFilter('all',this)">הכל</button>
+            <button class="f-btn" onclick="pFilter('1',this)">דירוג 1</button>
+            <button class="f-btn" onclick="pFilter('1.5',this)">1.5</button>
+            <button class="f-btn" onclick="pFilter('2',this)">2</button>
+            <button class="f-btn" onclick="pFilter('3',this)">3</button>
+            <button class="f-btn" onclick="pFilter('midtown',this)">מידטאון</button>
+            <button class="f-btn" onclick="pFilter('nachala',this)">נחלה</button>
+            <button class="f-btn" onclick="pFilter('ramat',this)">רמה״ש</button>
+            <button class="f-btn" onclick="pFilter('shikun',this)">שיכון דן</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="tbl" id="parents-tbl">
+              <thead><tr>
+                <th>שם משפחה</th><th>שם ילד/ה</th><th>גן מקור</th><th>קבוצה</th><th>גן מבוקש</th>
+                <th>דירוג</th><th>עיסוק א׳</th><th>עיסוק ב׳</th>
+                <th>ימי זמינות</th><th>פעיל</th><th>הערה</th>
+              </tr></thead>
+              <tbody id="parents-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAFF -->
+      <div id="atab-staff" style="display:none">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+          <button class="btn-sm" onclick="addStaff()" style="background:var(--accent);color:#fff;border-color:var(--accent)">+ הוסף איש צוות</button>
+        </div>
+        <div class="staff-grid" id="staff-grid"></div>
+      </div>
+
+      <!-- PROPOSAL -->
+      <div id="atab-proposal" style="display:none">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
+          <button class="btn-sm" onclick="runProposal()" style="background:var(--accent);color:#fff;border-color:var(--accent);padding:9px 18px">✦ הפעל שיבוץ אוטומטי</button>
+          <span style="font-size:13px;color:var(--text-muted)">שיבוץ לפי דירוג → גן מבוקש → זמינות</span>
+        </div>
+        <div id="proposal-area"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ADD PARENT MODAL -->
+<div class="modal-overlay" id="add-parent-modal">
+  <div class="modal" style="max-width:580px;max-height:90vh;overflow-y:auto">
+    <h3>הוספת הורה חדש</h3>
+
+    <!-- Quick search to check if already exists -->
+    <div style="background:#fafaf8;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:16px">
+      <div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px">חיפוש מהיר — האם ההורה כבר קיים ברשימה?</div>
+      <input class="form-input" id="ap-search" placeholder="שם משפחה או שם ילד/ה..." oninput="searchExistingParent(this.value)" style="margin-bottom:6px">
+      <div id="ap-search-results" style="font-size:12px;color:var(--text-muted)"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-row"><label>שם משפחה *</label><input class="form-input" id="ap-family" placeholder="לוי"></div>
+      <div class="form-row"><label>שם ילד/ה *</label><input class="form-input" id="ap-child" placeholder="נועה"></div>
+      <div class="form-row"><label>גן מקור</label>
+        <select class="form-input" id="ap-source" onchange="filterGroupsBySource(this.value)">
+          <option>מידטאון</option><option>נחלה</option><option>רמה״ש</option><option>שיכון דן</option>
+        </select>
+      </div>
+      <div class="form-row"><label>קבוצה בגן המקור</label>
+        <select class="form-input" id="ap-group">
+          <option value="">ללא / לא ידוע</option>
+        </select>
+      </div>
+      <div class="form-row"><label>גן שיבוץ מבוקש</label>
+        <select class="form-input" id="ap-requested">
+          <option>נחלה</option><option>רמה״ש</option><option>לא משנה</option>
+        </select>
+      </div>
+      <div class="form-row"><label>דירוג חיוניות</label>
+        <select class="form-input" id="ap-rank">
+          <option value="1">1 — גבוה מאוד</option>
+          <option value="1.5">1.5 — גבוה</option>
+          <option value="2" selected>2 — בינוני</option>
+          <option value="3">3 — רגיל</option>
+        </select>
+      </div>
+      <div class="form-row"><label>טלפון</label><input class="form-input" id="ap-phone" placeholder="050-0000000"></div>
+      <div class="form-row"><label>פעיל</label>
+        <select class="form-input" id="ap-active">
+          <option value="true">כן</option>
+          <option value="false">לא (רשימת המתנה)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row"><label>עיסוק הורה א׳</label><input class="form-input" id="ap-joba" placeholder="רופא / מילואים / הייטק..."></div>
+    <div class="form-row"><label>עיסוק הורה ב׳</label><input class="form-input" id="ap-jobb" placeholder="הייטק / עצמאי / מורה..."></div>
+    <div class="form-row"><label>הערה</label><input class="form-input" id="ap-note" placeholder="הערה כלשהי..."></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('add-parent-modal')">ביטול</button>
+      <button class="btn-confirm" onclick="saveNewParent()">הוסף הורה</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SLOT MODAL -->
+<div class="modal-overlay" id="add-slot-modal">
+  <div class="modal">
+    <h3 id="add-slot-title">הוסף הורה לשיבוץ</h3>
+    <div class="form-row">
+      <input type="text" class="form-input" id="add-slot-search"
+        placeholder="חיפוש לפי שם משפחה או ילד/ה..."
+        oninput="filterSlotList(this.value)"
+        style="margin-bottom:8px">
+    </div>
+    <div class="form-row"><label>בחר הורה</label>
+      <select class="form-input" id="add-slot-select" size="8" style="height:200px"></select>
+    </div>
+    <div id="add-slot-count" style="font-size:12px;color:var(--text-muted);margin-top:4px"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('add-slot-modal')">ביטול</button>
+      <button class="btn-confirm" onclick="confirmAddSlot()">הוסף</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════
+const ADMIN_PASSWORD = 'haari2026';
+const SOURCES = ['מידטאון','נחלה','רמה״ש','שיכון דן'];
+const BRANCHES = ['נחלה','רמה״ש'];
+const MAX_CAP = 12;
+const DNAMES = ['א','ב','ג','ד','ה'];
+const DNAMES_FULL = ['ראשון','שני','שלישי','רביעי','חמישי'];
+const MONTHS_HE = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+
+// Groups per source kindergarten
+const GROUPS_BY_SOURCE = {
+  'מידטאון':   ['עופרה חזה','לאה גולדברג'],
+  'נחלה':      ['נעמי שמר','אריק אינשטיין','נתן אלתרמן'],
+  'רמה״ש':     ['ענת גוב','צביקה פיק'],
+  'שיכון דן':  ['יונה עטרי','אורנה פורת','יוסי גרבר'],
+};
+
+let parents = [
+  {id:1,  family:'גולדברג',     child:'הילי',       source:'מידטאון',  requested:'נחלה',    rank:1,   jobA:'רופא מתמחה יח מאיר',        jobB:'רופאה מתמחה איכילוב',     phone:'0544443903', active:true,  avail:[], note:'בבקשה להתחשב בנו', group:'עופרה חזה'},
+  {id:2,  family:'צוקר',        child:'עפרי',        source:'מידטאון',  requested:'נחלה',    rank:1,   jobA:'רופאה בבית החולים',          jobB:'מילואים',                  phone:'0524739620', active:true,  avail:[], note:'תאומות', group:'עופרה חזה'},
+  {id:3,  family:'שוולב',       child:'אדם',         source:'מידטאון',  requested:'נחלה',    rank:1,   jobA:'רופאה',                      jobB:'רופא',                     phone:'0545300268', active:true,  avail:[], note:'', group:'לאה גולדברג'},
+  {id:4,  family:'נדלר',        child:'יהלי',        source:'מידטאון',  requested:'נחלה',    rank:1,   jobA:'משרד הביטחון',               jobB:'רפאל',                     phone:'0505964640', active:true,  avail:[], note:'', group:'נחום גוטמן'},
+  {id:5,  family:'גורלי',       child:'תום',         source:'מידטאון',  requested:'נחלה',    rank:1,   jobA:'איכילוב',                    jobB:'מילואים שלדג',             phone:'0547262716', active:true,  avail:[], note:'בינתיים עם סבא וסבתא', group:'עופרה חזה'},
+  {id:6,  family:'חוגי ואן מיל',child:'נרי',         source:'מידטאון',  requested:'נחלה',    rank:1,   jobA:'רופא',                       jobB:'רופאה',                    phone:'0523496923', active:true,  avail:[], note:'', group:'נחום גוטמן'},
+  {id:7,  family:'דמארי',       child:'גאיה',        source:'מידטאון',  requested:'נחלה',    rank:1,   jobA:'איכילוב שיקום',              jobB:'מכבי התפתחות',             phone:'0542226048', active:true,  avail:[], note:'', group:'עופרה חזה'},
+  {id:8,  family:'כהן',         child:'עומר',        source:'נחלה',     requested:'נחלה',    rank:1,   jobA:'רופאה',                      jobB:'בורסה לניירות ערך',       phone:'0523298883', active:true,  avail:[], note:'', group:'נעמי שמר'},
+  {id:9,  family:'לוין',        child:'גפן',         source:'נחלה',     requested:'נחלה',    rank:1,   jobA:'שניידר',                     jobB:'מפעל מכשור רפואי',         phone:'0508860943', active:true,  avail:[], note:'שני הורים חיוניים', group:'נעמי שמר'},
+  {id:10, family:'ארביב',       child:'נועם',        source:'נחלה',     requested:'נחלה',    rank:1,   jobA:'רופאה',                      jobB:'צו 8',                     phone:'0524881655', active:true,  avail:[], note:'', group:'נעמי שמר'},
+  {id:11, family:'אליאב',       child:'תבור',        source:'נחלה',     requested:'נחלה',    rank:1,   jobA:'בנק מזרחי טפחות',           jobB:'בנק סיטי',                 phone:'0547846408', active:true,  avail:[], note:'יספקו אישור מפעל חיוני', group:'אריק אינשטיין'},
+  {id:12, family:'אלישע',       child:'עומר',        source:'רמה״ש',    requested:'רמה״ש',   rank:1,   jobA:'רופא שיבא',                  jobB:'תעשייה אווירית',           phone:'0546586839', active:true,  avail:[], note:'', group:'ענת גוב'},
+  {id:13, family:'אופק',        child:'ברק',         source:'מידטאון',  requested:'נחלה',    rank:1,   jobA:'מילואים צו 8',               jobB:'הייטק',                    phone:'0503337771', active:true,  avail:[], note:'', group:'לאה גולדברג'},
+  {id:14, family:'סודאי',       child:'אוריה',       source:'שיכון דן', requested:'רמה״ש',   rank:1,   jobA:'רופא בילינסון',              jobB:'פסיכולוגית',               phone:'0544213237', active:true,  avail:[],     note:'יומיים-שלושה מספיק', group:'יונה עטרי'},
+  {id:15, family:'לוקר',        child:'איתן',        source:'רמה״ש',    requested:'רמה״ש',   rank:1,   jobA:'טייס מילואים',               jobB:'נדל״ן — לא חיוני',         phone:'0505911093', active:true,  avail:[], note:'', group:'ענת גוב'},
+  {id:16, family:'קנולר',       child:'רון',         source:'רמה״ש',    requested:'רמה״ש',   rank:1.5, jobA:'רופאה א.א.ג בילינסון',       jobB:'עורכת וידאו',              phone:'0544351594', active:true,  avail:[], note:'שתי בנות', group:'צביקה פיק'},
+  {id:17, family:'שריג',        child:'נבו',         source:'רמה״ש',    requested:'רמה״ש',   rank:1.5, jobA:'מילואים מבצעיים',            jobB:'מורה',                     phone:'0545835749', active:true,  avail:[], note:'', group:'צביקה פיק'},
+  {id:18, family:'זהבי',        child:'דן',          source:'רמה״ש',    requested:'רמה״ש',   rank:1.5, jobA:'רופא',                       jobB:'—',                        phone:'0522573784', active:true,  avail:[], note:'', group:'ענת גוב'},
+  {id:19, family:'ברט',         child:'גיא',         source:'רמה״ש',    requested:'רמה״ש',   rank:1.5, jobA:'פסיכולוגית ילדים גהה',       jobB:'הייטק',                    phone:'0528490800', active:true,  avail:[], note:'', group:'ענת גוב'},
+  {id:20, family:'בר משה',      child:'גון',         source:'רמה״ש',    requested:'רמה״ש',   rank:1.5, jobA:'רופאת עיניים אסף הרופא',     jobB:'—',                        phone:'0527555475', active:true,  avail:[], note:'', group:'צביקה פיק'},
+  {id:21, family:'גרוס',        child:'דן',          source:'מידטאון',  requested:'לא משנה', rank:1.5, jobA:'רופאה איכילוב',              jobB:'מכירות',                   phone:'0503143131', active:true,  avail:[], note:'', group:'לאה גולדברג'},
+  {id:22, family:'מגן',         child:'איימי',       source:'רמה״ש',    requested:'רמה״ש',   rank:1.5, jobA:'תחנת דלק פז',               jobB:'תחנת דלק פז',              phone:'0509000025', active:true,  avail:[], note:'', group:'ענת גוב'},
+  {id:23, family:'ענפי',        child:'מייקי',       source:'שיכון דן', requested:'רמה״ש',   rank:1.5, jobA:'מילואים צו 8',               jobB:'לא חיונית',                phone:'0542226650', active:true,  avail:[], note:'', group:'אורנה פורת'},
+  {id:54, family:'גת אליהו',    child:'לילה',        source:'מידטאון',  requested:'נחלה',    rank:2,   jobA:'טייס מילואים פעיל',          jobB:'—',                        phone:'0508523228', active:true,  avail:[], note:'', group:'לאה גולדברג'},
+  {id:24, family:'ליבנה עמרם',  child:'פלג',         source:'מידטאון',  requested:'נחלה',    rank:2,   jobA:'עיריית ת״א חמ״ל',            jobB:'עצמאי',                    phone:'0508849886', active:true,  avail:[], note:'', group:'עופרה חזה'},
+  {id:25, family:'שירין',       child:'אלון',        source:'מידטאון',  requested:'נחלה',    rank:2,   jobA:'איכילוב',                    jobB:'משרד עו״ד',                phone:'0542428940', active:true,  avail:[], note:'שני הורים חיוניים', group:'לאה גולדברג'},
+  {id:26, family:'יהודה',       child:'אדם',         source:'מידטאון',  requested:'נחלה',    rank:2,   jobA:'בילינסון אורתופד',           jobB:'פולקסווגן חדשנות',         phone:'0522622817', active:true,  avail:[], note:'', group:'עופרה חזה'},
+  {id:27, family:'תבור',        child:'אימרי',       source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'צבא',                        jobB:'עצמאי',                    phone:'0509935636', active:true,  avail:[], note:'', group:'אריק אינשטיין'},
+  {id:28, family:'רוזנברג',     child:'אייל',        source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'רופאה מתמחה',                jobB:'מובילאי',                  phone:'0542223513', active:true,  avail:[], note:'', group:'נעמי שמר'},
+  {id:29, family:'ברסקי',       child:'רפאל',        source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'צה״ל',                       jobB:'צ׳קפוינט',                 phone:'0504430342', active:true,  avail:[], note:'', group:'נתן אלתרמן'},
+  {id:30, family:'לואיס',       child:'איתי',        source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'רופא',                       jobB:'גיוס צ׳קפוינט',            phone:'0548192108', active:true,  avail:[], note:'', group:'אריק אינשטיין'},
+  {id:31, family:'בין',         child:'נועה',        source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'רופאה',                      jobB:'תשתיות הייטק',             phone:'0523988977', active:true,  avail:[], note:'', group:'אריק אינשטיין'},
+  {id:32, family:'נטף',         child:'נבו',         source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'מכבי',                       jobB:'אסטרזניקה',                phone:'0546718990', active:true,  avail:[], note:'', group:'נתן אלתרמן'},
+  {id:33, family:'תורג׳מן',     child:'ינאי',        source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'נווט',                       jobB:'רו״ח דלוייט',              phone:'0523261262', active:true,  avail:[], note:'', group:'נעמי שמר'},
+  {id:34, family:'אידיסיס',     child:'יובל',        source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'משרד הביטחון',               jobB:'הייטק',                    phone:'0547247747', active:true,  avail:[], note:'', group:'נתן אלתרמן'},
+  {id:35, family:'וגנר',        child:'נועה',        source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'הייטק',                      jobB:'חיל האוויר',               phone:'0546546014', active:true,  avail:[], note:'', group:'אריק אינשטיין'},
+  {id:36, family:'אברון',       child:'נועם',        source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'רופאה בילינסון',             jobB:'מהנדס',                    phone:'0543452798', active:true,  avail:[], note:'', group:'נעמי שמר'},
+  {id:37, family:'הרשקוביץ',    child:'פלג',         source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'אדריכל חיל האוויר',          jobB:'—',                        phone:'0547510010', active:true,  avail:[], note:'', group:'נעמי שמר'},
+  {id:38, family:'ברגיל',       child:'לני',         source:'רמה״ש',    requested:'רמה״ש',   rank:2,   jobA:'משרד הביטחון',               jobB:'הייטק לא חיוני',           phone:'0542223345', active:true,  avail:[], note:'', group:'צביקה פיק'},
+  {id:39, family:'יוסף',        child:'אלה סופיה',   source:'רמה״ש',    requested:'רמה״ש',   rank:2,   jobA:'הייטק ביטחוני',              jobB:'הייטק',                    phone:'0508585955', active:true,  avail:[], note:'', group:'צביקה פיק'},
+  {id:40, family:'אבצן',        child:'ארד',         source:'מידטאון',  requested:'לא משנה', rank:2,   jobA:'טייס קרב',                   jobB:'יעוץ אסטרטגי',             phone:'0524440898', active:false, avail:[],          note:'עדין לא בטוחה שתשלח', group:'עופרה חזה'},
+  {id:41, family:'רומנו',       child:'אריאל',       source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'סליקה Payplus',              jobB:'שמאות',                    phone:'0544660153', active:true,  avail:[], note:'', group:'נתן אלתרמן'},
+  {id:42, family:'לייסט',       child:'אורי',        source:'שיכון דן', requested:'רמה״ש',   rank:2,   jobA:'משרד המשפטים',               jobB:'עצמאי',                    phone:'0506215435', active:true,  avail:[], note:'', group:'אורנה פורת'},
+  {id:43, family:'אטרה',        child:'עומר',        source:'שיכון דן', requested:'רמה״ש',   rank:2,   jobA:'שירותי בריאות כללית',        jobB:'א.ב אלקטרוניקה',          phone:'0547594711', active:true,  avail:[], note:'', group:'יוסי גרבר'},
+  {id:44, family:'זוארץ',       child:'דניאל',       source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'מילואים',                    jobB:'הייטק',                    phone:'0505470040', active:true,  avail:[], note:'', group:'אריק אינשטיין'},
+  {id:45, family:'אשכנזי',      child:'אורי',        source:'נחלה',     requested:'נחלה',    rank:2,   jobA:'צבא',                        jobB:'הייטק',                    phone:'0546662083', active:true,  avail:[], note:'', group:'אריק אינשטיין'},
+  {id:46, family:'אלברג',       child:'נוגה',        source:'נחלה',     requested:'נחלה',    rank:3,   jobA:'Rentokil',                   jobB:'מיקרוסופט',                phone:'0506927274', active:true,  avail:[], note:'Rentokil חיונית', group:'אריק אינשטיין'},
+  {id:47, family:'וטורי',       child:'הראל',        source:'נחלה',     requested:'נחלה',    rank:3,   jobA:'ניהול פרויקט בנייה',         jobB:'אדריכלית',                 phone:'0525457871', active:true,  avail:[], note:'ענף הבנייה חיוני', group:'נתן אלתרמן'},
+  {id:48, family:'מינרבי',      child:'יונתן',       source:'מידטאון',  requested:'נחלה',    rank:3,   jobA:'אגף תקציבים האוצר',         jobB:'—',                        phone:'0528350306', active:true,  avail:[], note:'', group:'עופרה חזה'},
+  {id:49, family:'אבשלום',      child:'תום',         source:'מידטאון',  requested:'נחלה',    rank:3,   jobA:'ניהול בנייה',                jobB:'—',                        phone:'0522602949', active:true,  avail:[], note:'', group:'לאה גולדברג'},
+  {id:50, family:'הוקמן יוסף',  child:'גל',          source:'נחלה',     requested:'נחלה',    rank:3,   jobA:'תשתיות ותכנון',              jobB:'בנייה',                    phone:'0545865538', active:true,  avail:[], note:'', group:'נעמי שמר'},
+  {id:51, family:'אטס',         child:'טומי',        source:'נחלה',     requested:'נחלה',    rank:3,   jobA:'ענף הבנייה',                 jobB:'תיירות',                   phone:'0542455317', active:true,  avail:[], note:'', group:'אריק אינשטיין'},
+  {id:52, family:'סגל',         child:'מיקה',        source:'נחלה',     requested:'נחלה',    rank:3,   jobA:'אלביט',                      jobB:'עורכי דין',                phone:'0545897980', active:true,  avail:[], note:'', group:'אריק אינשטיין'},
+  {id:53, family:'דרורי',       child:'יהונתן',      source:'שיכון דן', requested:'לא משנה', rank:3,   jobA:'משרד הביטחון / בנייה',       jobB:'—',                        phone:'0522685845', active:false, avail:[],          note:'יש ילדה גדולה ללא מסגרת', group:'יונה עטרי'},
+];
+
+let staff = [
+  {id:1, name:'מדריך א׳', role:'מדריך', homeGan:'מידטאון', assignGan:'נחלה', days:[0,1,2,3,4]},
+  {id:2, name:'מדריך ב׳', role:'מדריך', homeGan:'נחלה', assignGan:'נחלה', days:[0,1,2,3,4]},
+  {id:3, name:'מדריך ג׳', role:'מדריך', homeGan:'רמה״ש', assignGan:'רמה״ש', days:[0,1,2,3,4]},
+  {id:4, name:'מדריך ד׳', role:'מדריך', homeGan:'שיכון דן', assignGan:'רמה״ש', days:[1,2,3]},
+];
+
+// Schedule: dayKey -> { branch -> [parentIds] }
+let schedule = {};
+let removed  = {}; // dayKey -> [parentIds]
+
+let currentMonth = new Date(2026, 2, 1);
+let selectedDay  = null;
+let mode         = null; // 'admin' | 'parent'
+let currentParentId = null;
+let parentFilter = 'all';
+let addSlotCtx   = {}; // {key, branch}
+
+// ════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════
+function showAdminAuth() {
+  document.getElementById('admin-auth-card').style.display = 'block';
+  setTimeout(()=>document.getElementById('admin-pw').focus(),100);
+}
+
+function checkAdmin() {
+  const pw = document.getElementById('admin-pw').value;
+  if (pw === ADMIN_PASSWORD) {
+    enterAdminMode();
+  } else {
+    document.getElementById('admin-error').textContent = 'קוד גישה שגוי';
+  }
+}
+
+function enterAdminMode() {
+  mode = 'admin';
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('mode-badge').textContent = 'מנהל';
+  document.getElementById('mode-badge').className = 'mode-badge badge-admin';
+  document.getElementById('user-name-display').textContent = 'Admin';
+  document.getElementById('view-admin').style.display = 'block';
+  document.getElementById('view-parent').style.display = 'none';
+  document.getElementById('global-search-wrap').style.display = 'flex';
+  autoSchedule();
+  renderCalendar();
+  renderStats();
+}
+
+function enterParentMode() {
+  mode = 'parent';
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('mode-badge').textContent = 'הורה';
+  document.getElementById('mode-badge').className = 'mode-badge badge-parent';
+  document.getElementById('view-parent').style.display = 'block';
+  document.getElementById('view-admin').style.display = 'none';
+  document.getElementById('global-search-wrap').style.display = 'none';
+  renderParentSelector();
+}
+
+function logout() {
+  mode = null; currentParentId = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('admin-auth-card').style.display = 'none';
+  document.getElementById('admin-pw').value = '';
+  document.getElementById('admin-error').textContent = '';
+  document.getElementById('parent-main-card').style.display = 'none';
+  document.getElementById('parent-selector-card').style.display = 'none';
+  document.getElementById('global-search-wrap').style.display = 'none';
+  closeGlobalSearch();
+}
+
+// ════════════════════════════════════════════
+//  GLOBAL SEARCH
+// ════════════════════════════════════════════
+let gsSelected = -1;
+
+function globalSearch(q) {
+  const drop = document.getElementById('global-search-results');
+  gsSelected = -1;
+  if (!q || q.trim().length < 1) { drop.style.display = 'none'; return; }
+  const term = q.trim().toLowerCase();
+
+  const matches = parents.filter(p =>
+    p.family.toLowerCase().includes(term) ||
+    p.child.toLowerCase().includes(term) ||
+    (p.family + ' ' + p.child).toLowerCase().includes(term)
+  ).slice(0, 8);
+
+  if (!matches.length) {
+    drop.innerHTML = '<div class="gs-empty">לא נמצאו תוצאות עבור "' + q + '"</div>';
+    drop.style.display = 'block';
+    return;
+  }
+
+  const avatarColors = ['#d8f3dc','#ddeeff','#f0e6f7','#fdf0dc'];
+  const textColors   = ['#1b4332','#0d2b45','#3d1652','#5c3a0a'];
+
+  drop.innerHTML = matches.map((p, i) => {
+    const ci = Math.floor(p.rank) - 1;
+    const rc = rankClass(p.rank);
+    const initials = p.family.charAt(0);
+    const assignedBranches = BRANCHES.filter(b => {
+      const today = dateKey(new Date());
+      return schedule[today]?.[b]?.includes(p.id);
+    });
+    const todaySub = assignedBranches.length
+      ? '📅 משובץ היום: ' + assignedBranches.join(', ')
+      : p.source + ' · ' + (p.group || '') + ' · גן מבוקש: ' + p.requested;
+
+    return '<div class="gs-item" id="gs-item-' + i + '" onclick="gsOpenParent(' + p.id + ')">'
+      + '<div class="gs-avatar" style="background:' + avatarColors[Math.min(ci,3)] + ';color:' + textColors[Math.min(ci,3)] + '">' + initials + '</div>'
+      + '<div class="gs-info">'
+      + '<div class="gs-name">' + highlight(p.family, term) + ' — ' + highlight(p.child, term) + '&nbsp;<span class="rank-badge ' + rc + '">' + p.rank + '</span>'
+      + (p.active ? '' : '&nbsp;<span style="font-size:10px;color:var(--text-light)">(לא פעיל)</span>')
+      + '</div>'
+      + '<div class="gs-sub">' + todaySub + '</div>'
+      + '</div>'
+      + '<div style="font-size:11px;color:var(--text-muted);flex-shrink:0">' + p.phone + '</div>'
+      + '</div>';
+  }).join('');
+
+  drop.style.display = 'block';
+}
+
+function highlight(text, term) {
+  const idx = text.toLowerCase().indexOf(term);
+  if (idx < 0) return text;
+  return text.slice(0, idx)
+    + '<mark style="background:#fff9c4;border-radius:2px;padding:0 1px">' + text.slice(idx, idx + term.length) + '</mark>'
+    + text.slice(idx + term.length);
+}
+
+function globalSearchKey(e) {
+  const items = document.querySelectorAll('.gs-item');
+  if (!items.length) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    gsSelected = Math.min(gsSelected + 1, items.length - 1);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    gsSelected = Math.max(gsSelected - 1, 0);
+  } else if (e.key === 'Enter' && gsSelected >= 0) {
+    items[gsSelected].click(); return;
+  } else if (e.key === 'Escape') {
+    closeGlobalSearch(); return;
+  }
+  items.forEach((el, i) => el.classList.toggle('focused', i === gsSelected));
+  if (gsSelected >= 0) items[gsSelected].scrollIntoView({ block: 'nearest' });
+}
+
+function gsOpenParent(id) {
+  closeGlobalSearch();
+  // Switch to parents tab and highlight the row
+  const tabBtns = document.querySelectorAll('#admin-tabs .tab');
+  adminTab('parents', tabBtns[1]);
+  tabBtns.forEach(b => b.classList.remove('active'));
+  tabBtns[1].classList.add('active');
+  // Put name in search and filter
+  const p = parents.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('p-search').value = p.family;
+  renderParentsTable();
+  // Scroll and highlight the matching row
+  setTimeout(() => {
+    const rows = document.querySelectorAll('#parents-tbody tr');
+    rows.forEach(row => {
+      if (row.textContent.includes(p.family) && row.textContent.includes(p.child)) {
+        row.style.background = '#fffde7';
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => { row.style.background = ''; }, 2000);
+      }
+    });
+  }, 100);
+}
+
+function closeGlobalSearch() {
+  document.getElementById('global-search').value = '';
+  document.getElementById('global-search-results').style.display = 'none';
+  gsSelected = -1;
+}
+
+// Close search dropdown on outside click
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('global-search-wrap');
+  if (wrap && !wrap.contains(e.target)) closeGlobalSearch();
+});
+
+// ════════════════════════════════════════════
+//  PARENT VIEW
+// ════════════════════════════════════════════
+function renderParentSelector() {
+  const sel = document.getElementById('parent-select');
+  sel.innerHTML = '<option value="">בחר/י מהרשימה...</option>';
+  parents.filter(p=>p.active).sort((a,b)=>a.family.localeCompare(b.family,'he'))
+    .forEach(p => { sel.innerHTML += `<option value="${p.id}">${p.family} — ${p.child}</option>`; });
+  document.getElementById('parent-selector-card').style.display = 'block';
+}
+
+function selectParent(id) {
+  if (!id) return;
+  currentParentId = parseInt(id);
+  const p = parents.find(x=>x.id===currentParentId);
+  document.getElementById('parent-greeting').textContent = `שלום, משפחת ${p.family}!`;
+  document.getElementById('user-name-display').textContent = p.family;
+  document.getElementById('parent-selector-card').style.display = 'none';
+  document.getElementById('parent-main-card').style.display = 'block';
+  // set toggle
+  const tog = document.getElementById('toggle-active');
+  tog.className = 'toggle' + (p.active ? ' on' : '');
+  // set branch
+  document.getElementById('parent-branch-select').value = p.requested;
+  // render week
+  renderParentWeek();
+}
+
+function renderParentWeek() {
+  const p = parents.find(x=>x.id===currentParentId);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const y = currentMonth.getFullYear(), m = currentMonth.getMonth();
+
+  // Build all work days grouped into calendar weeks (Sun-Thu rows)
+  const firstDay = new Date(y, m, 1);
+  const lastDay  = new Date(y, m+1, 0);
+
+  // Find Sunday of the week containing firstDay
+  const startSun = new Date(firstDay);
+  startSun.setDate(firstDay.getDate() - firstDay.getDay());
+
+  const weeks = [];
+  let cur = new Date(startSun);
+  while (cur <= lastDay || cur.getMonth() < m) {
+    const week = [];
+    for (let d = 0; d < 7; d++) {
+      week.push(new Date(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    weeks.push(week);
+    if (cur > lastDay && cur.getDay() === 0) break;
+  }
+
+  const hdrDays = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+  let html = '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px">'
+    + hdrDays.map(h => '<div style="text-align:center;font-size:10px;font-weight:600;color:var(--text-muted);padding:2px">' + h + '</div>').join('')
+    + '</div>';
+
+  weeks.forEach(week => {
+    html += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px">';
+    week.forEach(day => {
+      const dow = day.getDay();
+      const inMonth = day.getMonth() === m;
+      const isSat = dow === 6;
+      const isPast = day < today;
+      const key = dateKey(day);
+      const isOn = p.avail.includes(key);
+      const isToday = day.getTime() === today.getTime();
+
+      let cls = 'week-day';
+      if (!inMonth) cls += ' other-month';
+      else if (isSat) cls += ' saturday';
+      else if (isPast) cls += ' past';
+      else if (isOn) cls += ' on';
+      if (isToday) cls += ' today-cell';
+
+      const clickable = inMonth && !isSat && !isPast;
+      html += '<div class="' + cls + '"'
+        + (clickable ? ' onclick="toggleParentDate(\'' + key + '\')"' : '')
+        + ' style="min-height:44px;padding:4px 2px;text-align:center">'
+        + '<div style="font-size:10px;font-weight:' + (isToday?'700':'500') + ';color:' + (isToday?'var(--accent)':'var(--text-muted)') + '">'
+        + day.getDate() + '</div>'
+        + (inMonth && !isSat ? '<div style="font-size:9px;margin-top:2px">' + (isOn ? '✓' : '') + '</div>' : '')
+        + '</div>';
+    });
+    html += '</div>';
+  });
+
+  const count = p.avail.length;
+  html += '<div style="font-size:12px;color:var(--text-muted);margin-top:8px">'
+    + (count ? '✓ סימנת ' + count + ' ' + (count===1?'יום':'ימים') : 'טרם סימנת ימים — לחץ על תאריך לסימון')
+    + '</div>';
+
+  document.getElementById('parent-week-days').innerHTML = html;
+}
+
+function toggleParentDate(key) {
+  const p = parents.find(x=>x.id===currentParentId);
+  if (p.avail.includes(key)) p.avail = p.avail.filter(d=>d!==key);
+  else p.avail.push(key);
+  renderParentWeek();
+}
+
+function toggleParentActive() {
+  const p = parents.find(x=>x.id===currentParentId);
+  p.active = !p.active;
+  const tog = document.getElementById('toggle-active');
+  tog.className = 'toggle' + (p.active ? ' on' : '');
+}
+
+function updateParentBranch(val) {
+  const p = parents.find(x=>x.id===currentParentId);
+  if (p) p.requested = val;
+}
+
+function saveParent() {
+  const msg = document.getElementById('saved-msg');
+  msg.style.display = 'block';
+  setTimeout(()=>msg.style.display='none', 2500);
+}
+
+// ════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════
+function dateKey(d) { return d.toISOString().slice(0,10); }
+
+function getWorkDays(y, m) {
+  let days = [], d = new Date(y, m, 1);
+  while (d.getMonth()===m) {
+    if (d.getDay()!==6) days.push(new Date(d));
+    d.setDate(d.getDate()+1);
+  }
+  return days;
+}
+
+function rankClass(r) {
+  if (r===1) return 'rb-1';
+  if (r===1.5) return 'rb-15';
+  if (r===2) return 'rb-2';
+  return 'rb-3';
+}
+
+function pipClass(r) {
+  if (r===1) return 'pip-r1';
+  if (r===1.5) return 'pip-r15';
+  if (r===2) return 'pip-r2';
+  return 'pip-r3';
+}
+
+// ════════════════════════════════════════════
+//  SCHEDULE ENGINE — SMART v2
+// ════════════════════════════════════════════
+
+// Route "לא משנה" by source kindergarten
+function preferredBranch(p) {
+  if (p.requested !== 'לא משנה') return p.requested;
+  return (p.source === 'מידטאון' || p.source === 'נחלה') ? 'נחלה' : 'רמה״ש';
+}
+
+// Build full smart schedule for the month
+function buildSmartSchedule() {
+  const y = currentMonth.getFullYear(), m = currentMonth.getMonth();
+  const wdays = getWorkDays(y, m);
+  const result = {};
+  const parentDayCount = {};
+  parents.forEach(p => { parentDayCount[p.id] = 0; });
+  const groupBranchCount = {};
+  BRANCHES.forEach(b => { groupBranchCount[b] = {}; });
+
+  wdays.forEach(day => {
+    const key = dateKey(day);
+    const dow = day.getDay(), dowIdx = dow === 0 ? 0 : dow - 1;
+    result[key] = {};
+    BRANCHES.forEach(branch => {
+      const slots = [...(schedule[key]?.[branch] || [])];
+      const rem = removed[key] || [];
+      const canAdd = p => p.active && !slots.includes(p.id) && !rem.includes(p.id)
+        && p.avail.includes(key) && slots.length < MAX_CAP;
+
+      // Pass 1: rank 1 — permanent, always first
+      parents.filter(p => p.rank === 1 && preferredBranch(p) === branch && canAdd(p))
+        .forEach(p => { slots.push(p.id); parentDayCount[p.id]++; });
+
+      // Pass 2-4: ranks 1.5, 2, 3 — group cohesion + rotation fairness
+      [1.5, 2, 3].forEach(rank => {
+        parents.filter(p => p.rank === rank && preferredBranch(p) === branch && canAdd(p))
+          .sort((a, b) => {
+            const ag = groupBranchCount[branch][a.group] || 0;
+            const bg = groupBranchCount[branch][b.group] || 0;
+            if (bg !== ag) return bg - ag; // prefer group already present
+            return parentDayCount[a.id] - parentDayCount[b.id]; // then rotate fairly
+          })
+          .forEach(p => {
+            if (slots.length < MAX_CAP) {
+              slots.push(p.id);
+              parentDayCount[p.id]++;
+              groupBranchCount[branch][p.group] = (groupBranchCount[branch][p.group] || 0) + 1;
+            }
+          });
+      });
+
+      result[key][branch] = slots;
+    });
+  });
+  return { sched: result, parentDayCount };
+}
+
+function autoSchedule() {
+  const y = currentMonth.getFullYear(), m = currentMonth.getMonth();
+  getWorkDays(y, m).forEach(day => {
+    const key = dateKey(day);
+    const dow = day.getDay(), dowIdx = dow === 0 ? 0 : dow - 1;
+    if (!schedule[key]) schedule[key] = {};
+    BRANCHES.forEach(branch => {
+      if (!schedule[key][branch]) schedule[key][branch] = [];
+      const existing = schedule[key][branch];
+      const rem = removed[key] || [];
+      parents.filter(p =>
+        p.active && p.rank === 1 && preferredBranch(p) === branch &&
+        p.avail.includes(key) && !existing.includes(p.id) && !rem.includes(p.id)
+      ).forEach(p => { if (existing.length < MAX_CAP) existing.push(p.id); });
+    });
+  });
+}
+
+// ════════════════════════════════════════════
+//  CALENDAR
+// ════════════════════════════════════════════
+function renderCalendar() {
+  const y = currentMonth.getFullYear(), m = currentMonth.getMonth();
+  document.getElementById('cal-month-title').textContent = MONTHS_HE[m] + ' ' + y;
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].forEach(h => {
+    const el = document.createElement('div'); el.className='cal-hdr'; el.textContent=h; grid.appendChild(el);
+  });
+  const firstDow = new Date(y,m,1).getDay();
+  const totalDays = new Date(y,m+1,0).getDate();
+  const prevDays = new Date(y,m,0).getDate();
+  const today = new Date();
+  for (let i=firstDow;i>0;i--) {
+    const el=document.createElement('div');el.className='cal-day other-month';
+    el.innerHTML=`<div class="dn">${prevDays-i+1}</div>`;grid.appendChild(el);
+  }
+  for (let d=1;d<=totalDays;d++) {
+    const date=new Date(y,m,d), dow=date.getDay(), key=dateKey(date);
+    const el=document.createElement('div');
+    let cls='cal-day';
+    if (dow===6) cls+=' saturday';
+    if (date.toDateString()===today.toDateString()) cls+=' today';
+    if (selectedDay && dateKey(selectedDay)===key) cls+=' selected';
+    el.className=cls;
+    // Pips — show interested (marked this date) + confirmed
+    const confirmed = schedule[key] ? Object.values(schedule[key]).flat() : [];
+    const interested = parents.filter(p => p.active && p.avail.includes(key));
+    const dowIdx=dow===0?0:dow-1;
+    const sc=staff.filter(s=>s.days.includes(dowIdx)).length;
+    let pips='<div class="pip-row">';
+    // confirmed pips (filled)
+    [1,1.5,2,3].forEach(r=>{
+      const cnt=confirmed.filter(id=>{const p=parents.find(x=>x.id===id);return p&&p.rank===r;}).length;
+      for(let i=0;i<Math.min(cnt,3);i++) pips+=`<span class="pip ${pipClass(r)}"></span>`;
+    });
+    // interested but not yet confirmed (hollow pips)
+    const pendingCnt = interested.filter(p=>!confirmed.includes(p.id)).length;
+    for(let i=0;i<Math.min(pendingCnt,4);i++) pips+=`<span class="pip" style="border:1.5px solid #888;background:transparent"></span>`;
+    for(let i=0;i<Math.min(sc,2);i++) pips+='<span class="pip pip-staff"></span>';
+    pips+='</div>';
+    el.innerHTML=`<div class="dn">${d}</div>${dow!==6?pips:''}`;
+    if(dow!==6) el.onclick=()=>selectDay(date);
+    grid.appendChild(el);
+  }
+}
+
+function selectDay(date) { selectedDay=date; renderCalendar(); renderDayPanel(); }
+
+function renderDayPanel() {
+  if (!selectedDay) { document.getElementById('day-panel').style.display='none'; return; }
+  const panel = document.getElementById('day-panel');
+  panel.style.display = 'block';
+  const key = dateKey(selectedDay);
+  const dow = selectedDay.getDay(), dowIdx = dow===0?0:dow-1;
+  if (!schedule[key]) schedule[key] = {};
+  const dayStaff = staff.filter(s => s.days.includes(dowIdx));
+
+  const dateStr = 'יום ' + DNAMES_FULL[dowIdx] + ', ' + selectedDay.getDate() + '/' + (selectedDay.getMonth()+1) + '/' + selectedDay.getFullYear();
+
+  let html = '<div class="day-panel-hdr">'
+    + '<div class="day-panel-title">' + dateStr + '</div>'
+    + '<button class="btn-sm" onclick="closePanel()">סגור ✕</button>'
+    + '</div>';
+
+  html += '<div class="branches-grid">';
+
+  BRANCHES.forEach(branch => {
+    if (!schedule[key][branch]) schedule[key][branch] = [];
+    const confirmed = schedule[key][branch];
+
+    // All parents who marked this specific date AND prefer this branch
+    const interested = parents.filter(p =>
+      p.active &&
+      p.avail.includes(key) &&
+      (p.requested === branch || p.requested === 'לא משנה') &&
+      !confirmed.includes(p.id)
+    ).sort((a,b) => a.rank - b.rank || a.family.localeCompare(b.family,'he'));
+
+    const pct = Math.round(confirmed.length / MAX_CAP * 100);
+    const fillColor = pct>=80?'#2d6a4f':pct>=50?'#1a4971':'#8a5c1a';
+    const remaining = MAX_CAP - confirmed.length;
+
+    html += '<div class="branch-box">'
+      + '<div class="branch-box-title">' + branch
+      + ' <span class="cap-text">' + confirmed.length + '/' + MAX_CAP + '</span></div>'
+      + '<div class="cap-bar"><div class="cap-fill" style="width:' + pct + '%;background:' + fillColor + '"></div></div>';
+
+    // ── CONFIRMED section ──
+    if (confirmed.length > 0) {
+      html += '<div style="font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin:6px 0 4px">✓ מאושרים (' + confirmed.length + ')</div>';
+      confirmed.forEach(pid => {
+        const p = parents.find(x => x.id===pid); if(!p) return;
+        html += '<div class="assignee-row" style="background:var(--accent-light);border-radius:4px;padding:3px 4px;margin-bottom:2px">'
+          + '<button class="rm-btn" data-key="' + key + '" data-branch="' + branch + '" data-pid="' + pid + '" onclick="dsRemove(this)" title="הסר מאושר">✕</button>'
+          + '<span style="font-weight:500">' + p.family + '</span>'
+          + '<span style="color:var(--text-muted);font-size:12px"> — ' + p.child + '</span>'
+          + '<span class="rank-badge ' + rankClass(p.rank) + '">' + p.rank + '</span>'
+          + '</div>';
+      });
+    }
+
+    // Staff
+    if (branch === BRANCHES[0] && dayStaff.length > 0) {
+      dayStaff.forEach(s => {
+        html += '<div class="assignee-row"><span>' + s.name + '</span><span class="rank-badge rb-staff">צוות</span></div>';
+      });
+    }
+
+    // ── INTERESTED / WAITING section ──
+    if (interested.length > 0) {
+      html += '<div style="font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin:10px 0 4px">'
+        + 'מעוניינים להצטרף (' + interested.length + ')'
+        + (remaining > 0 ? ' — נותרו ' + remaining + ' מקומות' : ' — הגן מלא')
+        + '</div>';
+      interested.forEach(p => {
+        const full = confirmed.length >= MAX_CAP;
+        html += '<div class="assignee-row" style="opacity:' + (full?'0.5':'1') + '">'
+          + (full
+            ? '<span style="font-size:11px;color:var(--text-light);width:18px">—</span>'
+            : '<button data-key="' + key + '" data-branch="' + branch + '" data-pid="' + p.id + '" onclick="dsConfirm(this)" '
+              + 'style="border:none;background:var(--accent);color:#fff;border-radius:4px;font-size:11px;padding:2px 7px;cursor:pointer;margin-left:4px">+</button>')
+          + '<span>' + p.family + '</span>'
+          + '<span style="color:var(--text-muted);font-size:12px"> — ' + p.child + '</span>'
+          + '<span class="rank-badge ' + rankClass(p.rank) + '">' + p.rank + '</span>'
+          + '</div>';
+      });
+    } else if (confirmed.length === 0) {
+      html += '<div style="font-size:12px;color:var(--text-light);padding:8px 0">אין הורים שסימנו יום זה</div>';
+    }
+
+    html += '</div>'; // branch-box
+  });
+
+  html += '</div>'; // branches-grid
+  panel.innerHTML = html;
+  panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function confirmParent(key, branch, pid) {
+  if (!schedule[key]) schedule[key] = {};
+  if (!schedule[key][branch]) schedule[key][branch] = [];
+  if (!schedule[key][branch].includes(pid) && schedule[key][branch].length < MAX_CAP) {
+    schedule[key][branch].push(pid);
+    renderDayPanel();
+    renderCalendar();
+  }
+}
+
+// Data-attribute helpers for day panel buttons (avoids quote-escaping issues)
+function dsRemove(btn) {
+  removeSlot(btn.dataset.key, btn.dataset.branch, parseInt(btn.dataset.pid));
+}
+function dsConfirm(btn) {
+  confirmParent(btn.dataset.key, btn.dataset.branch, parseInt(btn.dataset.pid));
+}
+
+function removeSlot(key,branch,pid) {
+  if(!schedule[key]||!schedule[key][branch]) return;
+  schedule[key][branch]=schedule[key][branch].filter(id=>id!==pid);
+  if(!removed[key]) removed[key]=[];
+  if(!removed[key].includes(pid)) removed[key].push(pid);
+  renderDayPanel(); renderCalendar();
+}
+
+let addSlotParents = []; // full list for filtering
+
+function openAddSlot(key,branch) {
+  addSlotCtx={key,branch};
+  const alreadyIn=schedule[key]?Object.values(schedule[key]).flat():[];
+  addSlotParents = parents.filter(p=>
+    p.active&&!alreadyIn.includes(p.id)&&
+    !(removed[key]||[]).includes(p.id)&&
+    (p.avail.includes(key) || p.avail.length === 0)&&
+    (p.requested===branch||p.requested==='לא משנה')
+  ).sort((a,b)=>a.rank-b.rank||a.family.localeCompare(b.family,'he'));
+  document.getElementById('add-slot-search').value = '';
+  document.getElementById('add-slot-title').textContent = 'הוסף הורה ל' + branch;
+  renderSlotList(addSlotParents);
+  openModal('add-slot-modal');
+  setTimeout(()=>document.getElementById('add-slot-search').focus(), 150);
+}
+
+function renderSlotList(list) {
+  const sel = document.getElementById('add-slot-select');
+  sel.innerHTML = list.map(p =>
+    '<option value="' + p.id + '">' + p.rank + ' | ' + p.family + ' \u2014 ' + p.child + '</option>'
+  ).join('');
+  document.getElementById('add-slot-count').textContent =
+    list.length ? list.length + ' הורים זמינים' : 'לא נמצאו תוצאות';
+}
+
+function filterSlotList(q) {
+  const term = q.trim().toLowerCase();
+  if (!term) { renderSlotList(addSlotParents); return; }
+  const filtered = addSlotParents.filter(p =>
+    p.family.toLowerCase().includes(term) ||
+    p.child.toLowerCase().includes(term)
+  );
+  renderSlotList(filtered);
+}
+
+function confirmAddSlot() {
+  const sel=document.getElementById('add-slot-select');
+  const pid=parseInt(sel.value); if(!pid) return;
+  const {key,branch}=addSlotCtx;
+  if(!schedule[key]) schedule[key]={};
+  if(!schedule[key][branch]) schedule[key][branch]=[];
+  if(!schedule[key][branch].includes(pid)) schedule[key][branch].push(pid);
+  closeModal('add-slot-modal');
+  renderDayPanel(); renderCalendar();
+}
+
+function closePanel() { selectedDay=null; document.getElementById('day-panel').style.display='none'; renderCalendar(); }
+function prevMonth() { currentMonth.setMonth(currentMonth.getMonth()-1); schedule={}; removed={}; autoSchedule(); renderCalendar(); renderStats(); if(selectedDay){selectedDay=null;document.getElementById('day-panel').style.display='none';} }
+function nextMonth() { currentMonth.setMonth(currentMonth.getMonth()+1); schedule={}; removed={}; autoSchedule(); renderCalendar(); renderStats(); if(selectedDay){selectedDay=null;document.getElementById('day-panel').style.display='none';} }
+
+// ════════════════════════════════════════════
+//  STATS
+// ════════════════════════════════════════════
+function renderStats() {
+  const y=currentMonth.getFullYear(),m=currentMonth.getMonth();
+  const wdays=getWorkDays(y,m);
+  document.getElementById('stats-row').innerHTML=`
+    <div class="stat-card"><div class="stat-val">${parents.filter(p=>p.active&&p.rank===1).length}</div><div class="stat-label">הורים דירוג 1</div></div>
+    <div class="stat-card"><div class="stat-val">${parents.filter(p=>p.active).length}</div><div class="stat-label">הורים פעילים</div></div>
+    <div class="stat-card"><div class="stat-val">${wdays.length}</div><div class="stat-label">ימי פעילות</div></div>
+    <div class="stat-card"><div class="stat-val">${staff.length}</div><div class="stat-label">אנשי צוות</div></div>
+    <div class="stat-card"><div class="stat-val">${BRANCHES.length}</div><div class="stat-label">גנים</div></div>
+  `;
+}
+
+// ════════════════════════════════════════════
+//  PARENTS TABLE (ADMIN)
+// ════════════════════════════════════════════
+function pFilter(f,btn) {
+  parentFilter=f;
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderParentsTable();
+}
+
+function renderParentsTable() {
+  const search=(document.getElementById('p-search').value||'').toLowerCase();
+  let list=[...parents];
+  if(search) list=list.filter(p=>p.family.includes(search)||p.child.includes(search)||p.jobA.toLowerCase().includes(search));
+  if(parentFilter==='1') list=list.filter(p=>p.rank===1);
+  else if(parentFilter==='1.5') list=list.filter(p=>p.rank===1.5);
+  else if(parentFilter==='2') list=list.filter(p=>p.rank===2);
+  else if(parentFilter==='3') list=list.filter(p=>p.rank===3);
+  else if(parentFilter==='midtown') list=list.filter(p=>p.source==='מידטאון');
+  else if(parentFilter==='nachala') list=list.filter(p=>p.source==='נחלה');
+  else if(parentFilter==='ramat') list=list.filter(p=>p.source==='רמה״ש');
+  else if(parentFilter==='shikun') list=list.filter(p=>p.source==='שיכון דן');
+  list.sort((a,b)=>a.rank-b.rank||a.family.localeCompare(b.family,'he'));
+  document.getElementById('parents-tbody').innerHTML=list.map(p=>{
+    const dots='<div style="font-size:12px;color:var(--text-muted)">' + (p.avail.length ? p.avail.length + ' ימים' : 'לא הוגדר') + '</div>';
+    const rankOpts=[1,1.5,2,3].map(r=>`<option value="${r}" ${p.rank===r?'selected':''}>${r}</option>`).join('');
+    const srcOpts=SOURCES.map(b=>`<option ${p.source===b?'selected':''}>${b}</option>`).join('');
+    const reqOpts=[...BRANCHES,'לא משנה'].map(b=>`<option ${p.requested===b?'selected':''}>${b}</option>`).join('');
+    const grpOpts=['',  ...(GROUPS_BY_SOURCE[p.source]||[])].map(g=>`<option ${p.group===g?'selected':''}>${g}</option>`).join('');
+    return `<tr>
+      <td><input class="edit-input" value="${p.family}" onchange="updP(${p.id},'family',this.value)" style="width:90px"></td>
+      <td><input class="edit-input" value="${p.child}" onchange="updP(${p.id},'child',this.value)" style="width:70px"></td>
+      <td><select class="edit-input" onchange="updP(${p.id},'source',this.value);renderParentsTable()" style="width:80px">${srcOpts}</select></td>
+      <td><select class="edit-input" onchange="updP(${p.id},'group',this.value)" style="width:100px">${grpOpts}</select></td>
+      <td><select class="edit-input" onchange="updP(${p.id},'requested',this.value)" style="width:80px">${reqOpts}</select></td>
+      <td><select class="edit-input" onchange="updP(${p.id},'rank',parseFloat(this.value))" style="width:55px">${rankOpts}</select></td>
+      <td><input class="edit-input" value="${p.jobA}" onchange="updP(${p.id},'jobA',this.value)" style="width:130px"></td>
+      <td><input class="edit-input" value="${p.jobB}" onchange="updP(${p.id},'jobB',this.value)" style="width:110px"></td>
+      <td><div class="avail-dots">${dots}</div></td>
+      <td style="text-align:center"><input type="checkbox" ${p.active?'checked':''} onchange="updP(${p.id},'active',this.checked)"></td>
+      <td style="font-size:11px;color:var(--text-muted);max-width:120px">${p.note||''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function updP(id,field,val) { const p=parents.find(x=>x.id===id); if(p) p[field]=val; }
+function tAvail(id,day) { /* legacy - unused */ }
+
+// ADD PARENT
+function openAddParent() {
+  // Reset form
+  ['ap-family','ap-child','ap-joba','ap-jobb','ap-phone','ap-note','ap-search'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('ap-search-results').textContent='';
+  filterGroupsBySource('מידטאון');
+  openModal('add-parent-modal');
+  setTimeout(()=>document.getElementById('ap-search').focus(),150);
+}
+
+function searchExistingParent(q) {
+  const el=document.getElementById('ap-search-results');
+  if(!q||q.length<2){el.textContent='';return;}
+  const matches=parents.filter(p=>
+    p.family.includes(q)||p.child.includes(q)||
+    (p.family+' '+p.child).includes(q)
+  );
+  if(!matches.length){el.innerHTML='<span style="color:var(--accent)">✓ לא נמצא — ניתן להוסיף</span>';return;}
+  el.innerHTML='<span style="color:var(--danger)">⚠ נמצאו תוצאות קיימות: </span>'+
+    matches.map(p=>`<b>${p.family}</b> (${p.child}, ${p.source})`).join(' | ');
+}
+
+function filterGroupsBySource(src) {
+  const sel=document.getElementById('ap-group');
+  const groups=GROUPS_BY_SOURCE[src]||[];
+  sel.innerHTML='<option value="">ללא / לא ידוע</option>'+
+    groups.map(g=>`<option value="${g}">${g}</option>`).join('');
+}
+
+function saveNewParent() {
+  const family=document.getElementById('ap-family').value.trim();
+  const child=document.getElementById('ap-child').value.trim();
+  if(!family||!child){alert('שם משפחה ושם ילד/ה הם שדות חובה');return;}
+  const src=document.getElementById('ap-source').value;
+  parents.push({
+    id: Math.max(...parents.map(p=>p.id))+1,
+    family, child,
+    source: src,
+    group: document.getElementById('ap-group').value,
+    requested: document.getElementById('ap-requested').value,
+    rank: parseFloat(document.getElementById('ap-rank').value),
+    jobA: document.getElementById('ap-joba').value,
+    jobB: document.getElementById('ap-jobb').value,
+    phone: document.getElementById('ap-phone').value,
+    active: document.getElementById('ap-active').value==='true',
+    avail: [0,1,2,3,4],
+    note: document.getElementById('ap-note').value
+  });
+  closeModal('add-parent-modal');
+  renderParentsTable();
+}
+
+// ════════════════════════════════════════════
+//  STAFF
+// ════════════════════════════════════════════
+function renderStaff() {
+  document.getElementById('staff-grid').innerHTML=staff.map(s=>`
+    <div class="staff-card">
+      <input class="staff-name-input" value="${s.name}" onchange="updS(${s.id},'name',this.value)">
+      <div class="staff-sub">
+        <input class="edit-input" value="${s.role}" onchange="updS(${s.id},'role',this.value)" style="width:100%;margin-bottom:6px" placeholder="תפקיד">
+      </div>
+
+      <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">גן האם</div>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:3px">קבוע — הוגדר פעם אחת</div>
+      <select class="edit-input" onchange="updS(${s.id},'homeGan',this.value)" style="width:100%;margin-bottom:14px;background:#fafaf8">
+        ${SOURCES.map(b=>`<option ${s.homeGan===b?'selected':''}>${b}</option>`).join('')}
+      </select>
+
+      <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">גן שיבוץ</div>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:3px">ניתן לשינוי</div>
+      <select class="edit-input" onchange="updS(${s.id},'assignGan',this.value)" style="width:100%;margin-bottom:14px;border-color:var(--accent)">
+        ${BRANCHES.map(b=>`<option ${s.assignGan===b?'selected':''}>${b}</option>`).join('')}
+      </select>
+
+      <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">ימי עבודה</div>
+      <div class="day-btns">${['א׳','ב׳','ג׳','ד׳','ה׳'].map((d,i)=>`<button class="d-btn ${s.days.includes(i)?'on':''}" onclick="tSD(${s.id},${i})">${d}</button>`).join('')}</div>
+      <button onclick="delStaff(${s.id})" style="margin-top:12px;font-size:12px;color:var(--text-muted);border:none;background:none;cursor:pointer">✕ הסר</button>
+    </div>`).join('');
+}
+
+function updS(id,f,v){const s=staff.find(x=>x.id===id);if(s)s[f]=v;}
+function tSD(id,day){
+  const s=staff.find(x=>x.id===id);if(!s)return;
+  if(s.days.includes(day))s.days=s.days.filter(d=>d!==day);else s.days.push(day);
+  renderStaff();
+}
+function delStaff(id){staff=staff.filter(s=>s.id!==id);renderStaff();}
+function addStaff(){
+  const name=prompt('שם איש/ת הצוות:');if(!name)return;
+  staff.push({id:Math.max(...staff.map(s=>s.id),0)+1,name,role:'מדריך',homeGan:'נחלה',assignGan:'נחלה',days:[0,1,2,3,4]});
+  renderStaff();
+}
+
+// ════════════════════════════════════════════
+//  PROPOSAL — SMART v2
+// ════════════════════════════════════════════
+function runProposal() {
+  const y = currentMonth.getFullYear(), m = currentMonth.getMonth();
+  const wdays = getWorkDays(y, m);
+  const { sched, parentDayCount } = buildSmartSchedule();
+
+  // Tally stats per branch
+  const branchStats = {};
+  BRANCHES.forEach(b => {
+    branchStats[b] = { totalSlots: wdays.length * MAX_CAP, filled: 0, byRank:{1:0,1.5:0,2:0,3:0}, parentDays:{} };
+  });
+  wdays.forEach(day => {
+    const key = dateKey(day);
+    BRANCHES.forEach(branch => {
+      (sched[key]?.[branch] || []).forEach(pid => {
+        branchStats[branch].filled++;
+        const p = parents.find(x => x.id === pid);
+        if (p) {
+          branchStats[branch].byRank[p.rank] = (branchStats[branch].byRank[p.rank]||0) + 1;
+          branchStats[branch].parentDays[pid] = (branchStats[branch].parentDays[pid]||0) + 1;
+        }
+      });
+    });
+  });
+
+  const allAssigned = new Set(
+    Object.values(branchStats).flatMap(bs => Object.keys(bs.parentDays).map(Number))
+  );
+
+  // Occupancy summary cards
+  let html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px">';
+  BRANCHES.forEach(b => {
+    const s = branchStats[b];
+    const pct = Math.round(s.filled / s.totalSlots * 100);
+    const color = pct >= 80 ? 'var(--accent)' : pct >= 50 ? '#1a4971' : 'var(--warn)';
+    const icon = pct >= 80 ? '🔴' : pct >= 50 ? '🟡' : '⚪';
+    html += '<div class="stat-card">'
+      + '<div style="font-size:13px;font-weight:600;margin-bottom:8px">' + icon + ' ' + b + '</div>'
+      + '<div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">תפוסה חודשית</div>'
+      + '<div style="height:6px;background:var(--border);border-radius:3px;margin-bottom:6px;overflow:hidden">'
+      + '<div style="height:100%;width:' + pct + '%;background:' + color + ';border-radius:3px"></div></div>'
+      + '<div style="font-size:22px;font-weight:600;color:' + color + '">' + pct + '%</div>'
+      + '<div style="font-size:11px;color:var(--text-muted)">' + s.filled + ' / ' + s.totalSlots + ' חריצים</div>'
+      + '<div style="margin-top:8px;font-size:11px;display:flex;gap:6px;flex-wrap:wrap">'
+      + [1,1.5,2,3].map(r => '<span class="rank-badge ' + rankClass(r) + '">' + r + ': ' + (s.byRank[r]||0) + '</span>').join('')
+      + '</div></div>';
+  });
+  html += '</div>';
+
+  html += '<div style="font-size:14px;font-weight:600;margin-bottom:14px">'
+    + 'פירוט שיבוץ — ' + MONTHS_HE[m] + ' ' + y
+    + '<span style="font-size:12px;font-weight:400;color:var(--text-muted);margin-right:8px">דירוג → גן מבוקש → קבוצה → תורנות</span>'
+    + '</div>';
+
+  BRANCHES.forEach(branch => {
+    const pd = branchStats[branch].parentDays;
+    const entries = Object.entries(pd).sort((a, b) => {
+      const pa = parents.find(x => x.id === parseInt(a[0]));
+      const pb = parents.find(x => x.id === parseInt(b[0]));
+      return (pa?.rank||9) - (pb?.rank||9) || b[1] - a[1];
+    });
+    if (!entries.length) return;
+
+    // Group entries by source group
+    const byGroup = {};
+    entries.forEach(([pid, days]) => {
+      const p = parents.find(x => x.id === parseInt(pid)); if (!p) return;
+      const grp = p.group || 'ללא קבוצה';
+      if (!byGroup[grp]) byGroup[grp] = [];
+      byGroup[grp].push({ p, days });
+    });
+
+    const pct = Math.round(branchStats[branch].filled / branchStats[branch].totalSlots * 100);
+    const warnBadge = pct >= 80
+      ? '<span style="font-size:11px;background:#fff3e0;color:#e65100;padding:2px 8px;border-radius:20px;margin-right:6px">⚠ קרוב למלא</span>'
+      : '';
+    const totalDays = Object.values(pd).reduce((a,b)=>a+b,0);
+
+    html += '<div class="card" style="margin-bottom:14px">'
+      + '<div class="card-header">'
+      + '<div class="card-title">📍 ' + branch + ' ' + warnBadge + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted)">' + entries.length + ' הורים · ' + totalDays + ' ימי נוכחות</div>'
+      + '</div>';
+
+    Object.entries(byGroup).forEach(([grp, items]) => {
+      html += '<div style="font-size:11px;font-weight:600;color:var(--text-muted);margin:10px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--border)">קבוצת ' + grp + ' (' + items.length + ')</div>'
+        + '<table class="tbl"><thead><tr><th>הורה</th><th>ילד/ה</th><th>דירוג</th><th>גן מקור</th><th>ימים / ' + wdays.length + '</th><th>פיזור</th><th>פעולות</th></tr></thead><tbody>';
+      items.forEach(function(item) {
+        const p = item.p, days = item.days;
+        const rotPct = Math.round(days / wdays.length * 100);
+        const rotColor = rotPct >= 60 ? 'var(--r1)' : rotPct >= 30 ? '#1a4971' : 'var(--r3)';
+        html += '<tr>'
+          + '<td><b>' + p.family + '</b></td>'
+          + '<td>' + p.child + '</td>'
+          + '<td><span class="rank-badge ' + rankClass(p.rank) + '">' + p.rank + '</span></td>'
+          + '<td style="font-size:11px;color:var(--text-muted)">' + p.source + '</td>'
+          + '<td style="font-weight:500">' + days + '</td>'
+          + '<td style="min-width:80px"><div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:' + rotPct + '%;background:' + rotColor + ';border-radius:3px"></div></div></td>'
+          + '<td><div style="display:flex;gap:4px">'
+          + '<button onclick="applyProposal(\'' + branch + '\',' + p.id + ')" style="padding:3px 8px;border:1px solid #2d6a4f;color:#2d6a4f;border-radius:4px;font-size:11px;cursor:pointer;background:transparent">✓ אשר</button>'
+          + '<button onclick="rejectProposal(\'' + branch + '\',' + p.id + ')" style="padding:3px 8px;border:1px solid var(--danger);color:var(--danger);border-radius:4px;font-size:11px;cursor:pointer;background:transparent">✕ דחה</button>'
+          + '</div></td></tr>';
+      });
+      html += '</tbody></table>';
+    });
+    html += '</div>';
+  });
+
+  // Waiting list
+  const waiting = parents.filter(p => p.active && !allAssigned.has(p.id)).sort((a,b) => a.rank - b.rank);
+  if (waiting.length) {
+    html += '<div class="card"><div class="card-title" style="margin-bottom:12px;color:var(--text-muted)">⏳ רשימת המתנה — ' + waiting.length + ' הורים</div>'
+      + '<table class="tbl"><thead><tr><th>הורה</th><th>ילד/ה</th><th>דירוג</th><th>גן מבוקש</th><th>סיבה</th></tr></thead><tbody>';
+    waiting.forEach(p => {
+      const reason = !p.avail.length ? 'טרם סימן תאריכים' : 'הגן מלא בתאריכים שסימן';
+      html += '<tr><td><b>' + p.family + '</b></td><td>' + p.child + '</td>'
+        + '<td><span class="rank-badge ' + rankClass(p.rank) + '">' + p.rank + '</span></td>'
+        + '<td>' + p.requested + '</td>'
+        + '<td style="font-size:11px;color:var(--text-muted)">' + reason + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+
+  // Summary bar
+  const totalParents = parents.filter(p => p.active).length;
+  const pctAssigned = Math.round(allAssigned.size / totalParents * 100);
+  html += '<div style="background:var(--accent-light);border:1px solid var(--accent);border-radius:var(--radius);padding:14px;margin-top:14px;font-size:13px">'
+    + '<b>סיכום:</b> ' + allAssigned.size + ' מתוך ' + totalParents + ' הורים פעילים משובצים (' + pctAssigned + '%). '
+    + (waiting.length ? '<b>' + waiting.length + '</b> הורים ברשימת המתנה.' : '✓ כל ההורים הפעילים שובצו!')
+    + '<br>עיקרון: דירוג חיוניות → גן מבוקש → קבוצת מקור משותפת → פיזור ימים שווה.'
+    + '</div>';
+
+  document.getElementById('proposal-area').innerHTML = html;
+}
+
+function applyProposal(branch,pid){
+  const y=currentMonth.getFullYear(),m=currentMonth.getMonth();
+  getWorkDays(y,m).forEach(day=>{
+    const key=dateKey(day),dow=day.getDay(),dowIdx=dow===0?0:dow-1;
+    const p=parents.find(x=>x.id===pid);
+    if(!p||(!p.avail.includes(key) && p.avail.length > 0)) return;
+    if(!schedule[key]) schedule[key]={};
+    if(!schedule[key][branch]) schedule[key][branch]=[];
+    if(!schedule[key][branch].includes(pid)&&schedule[key][branch].length<MAX_CAP)
+      schedule[key][branch].push(pid);
+  });
+  renderCalendar();
+  runProposal();
+}
+
+function rejectProposal(branch,pid){
+  const y=currentMonth.getFullYear(),m=currentMonth.getMonth();
+  getWorkDays(y,m).forEach(day=>{
+    const key=dateKey(day);
+    if(schedule[key]?.[branch]) schedule[key][branch]=schedule[key][branch].filter(id=>id!==pid);
+    if(!removed[key]) removed[key]=[];
+    if(!removed[key].includes(pid)) removed[key].push(pid);
+  });
+  renderCalendar();
+  runProposal();
+}
+
+// ════════════════════════════════════════════
+//  ADMIN TABS
+// ════════════════════════════════════════════
+function adminTab(name,btn){
+  ['calendar','parents','staff','proposal'].forEach(t=>{
+    document.getElementById('atab-'+t).style.display=t===name?'block':'none';
+  });
+  document.querySelectorAll('#admin-tabs .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  if(name==='parents') renderParentsTable();
+  if(name==='staff') renderStaff();
+  if(name==='proposal') runProposal();
+}
+
+// ════════════════════════════════════════════
+//  MODALS
+// ════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(el=>{
+  el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');});
+});
+
+// ════════════════════════════════════════════
+//  URL MODE DETECTION
+// ════════════════════════════════════════════
+(function(){
+  const params=new URLSearchParams(location.search);
+  if(params.get('mode')==='parent') enterParentMode();
+  else if(params.get('mode')==='admin'){
+    const pw=params.get('pw')||'';
+    if(pw===ADMIN_PASSWORD) enterAdminMode();
+  }
+})();
+</script>
+</body>
+</html>
